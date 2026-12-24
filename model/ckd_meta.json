@@ -1,0 +1,284 @@
+{
+  "cible": "ckd",
+  "classe_positive": 1,
+  "sklearn_version": "1.7.2",
+  "features": [
+    {
+      "name": "age",
+      "label": "Âge",
+      "unit": "ans",
+      "type": "num",
+      "min": 2.0,
+      "max": 90.0,
+      "median": 54.0
+    },
+    {
+      "name": "bp",
+      "label": "Pression artérielle",
+      "unit": "mm Hg",
+      "type": "num",
+      "min": 50.0,
+      "max": 180.0,
+      "median": 80.0
+    },
+    {
+      "name": "sg",
+      "label": "Densité urinaire",
+      "unit": "",
+      "type": "num",
+      "min": 1.005,
+      "max": 1.025,
+      "median": 1.02
+    },
+    {
+      "name": "al",
+      "label": "Albumine dans l'urine",
+      "unit": "échelle 0-5",
+      "type": "num",
+      "min": 0.0,
+      "max": 5.0,
+      "median": 0.0
+    },
+    {
+      "name": "su",
+      "label": "Sucre dans l'urine",
+      "unit": "échelle 0-5",
+      "type": "num",
+      "min": 0.0,
+      "max": 5.0,
+      "median": 0.0
+    },
+    {
+      "name": "bgr",
+      "label": "Glycémie aléatoire",
+      "unit": "mg/dL",
+      "type": "num",
+      "min": 22.0,
+      "max": 490.0,
+      "median": 120.5
+    },
+    {
+      "name": "bu",
+      "label": "Urée sanguine",
+      "unit": "mg/dL",
+      "type": "num",
+      "min": 1.5,
+      "max": 322.0,
+      "median": 42.0
+    },
+    {
+      "name": "sc",
+      "label": "Créatinine sérique",
+      "unit": "mg/dL",
+      "type": "num",
+      "min": 0.4,
+      "max": 76.0,
+      "median": 1.2
+    },
+    {
+      "name": "sod",
+      "label": "Sodium",
+      "unit": "mEq/L",
+      "type": "num",
+      "min": 4.5,
+      "max": 150.0,
+      "median": 138.0
+    },
+    {
+      "name": "pot",
+      "label": "Potassium",
+      "unit": "mEq/L",
+      "type": "num",
+      "min": 2.5,
+      "max": 7.6,
+      "median": 4.3
+    },
+    {
+      "name": "hemo",
+      "label": "Hémoglobine",
+      "unit": "g/dL",
+      "type": "num",
+      "min": 3.1,
+      "max": 17.8,
+      "median": 12.6
+    },
+    {
+      "name": "wbcc",
+      "label": "Globules blancs",
+      "unit": "cellules/µL",
+      "type": "num",
+      "min": 2200.0,
+      "max": 26400.0,
+      "median": 8100.0
+    },
+    {
+      "name": "rbcc",
+      "label": "Globules rouges (sang)",
+      "unit": "millions/µL",
+      "type": "num",
+      "min": 2.1,
+      "max": 6.5,
+      "median": 4.8
+    },
+    {
+      "name": "rbc",
+      "label": "Globules rouges (urine)",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "abnormal",
+          "label": "Anormal"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        }
+      ]
+    },
+    {
+      "name": "pc",
+      "label": "Cellules de pus (urine)",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "abnormal",
+          "label": "Anormal"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        }
+      ]
+    },
+    {
+      "name": "pcc",
+      "label": "Amas de cellules de pus",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "notpresent",
+          "label": "Absent"
+        },
+        {
+          "value": "present",
+          "label": "Présent"
+        }
+      ]
+    },
+    {
+      "name": "ba",
+      "label": "Bactéries (urine)",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "notpresent",
+          "label": "Absent"
+        },
+        {
+          "value": "present",
+          "label": "Présent"
+        }
+      ]
+    },
+    {
+      "name": "htn",
+      "label": "Hypertension",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "no",
+          "label": "Non"
+        },
+        {
+          "value": "yes",
+          "label": "Oui"
+        }
+      ]
+    },
+    {
+      "name": "dm",
+      "label": "Diabète",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "no",
+          "label": "Non"
+        },
+        {
+          "value": "yes",
+          "label": "Oui"
+        }
+      ]
+    },
+    {
+      "name": "cad",
+      "label": "Maladie coronarienne",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "no",
+          "label": "Non"
+        },
+        {
+          "value": "yes",
+          "label": "Oui"
+        }
+      ]
+    },
+    {
+      "name": "appet",
+      "label": "Appétit",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "good",
+          "label": "Bon"
+        },
+        {
+          "value": "poor",
+          "label": "Mauvais"
+        }
+      ]
+    },
+    {
+      "name": "pe",
+      "label": "Œdème des pieds",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "no",
+          "label": "Non"
+        },
+        {
+          "value": "yes",
+          "label": "Oui"
+        }
+      ]
+    },
+    {
+      "name": "ane",
+      "label": "Anémie",
+      "unit": "",
+      "type": "cat",
+      "options": [
+        {
+          "value": "no",
+          "label": "Non"
+        },
+        {
+          "value": "yes",
+          "label": "Oui"
+        }
+      ]
+    }
+  ]
+}

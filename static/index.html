@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prédiction de la maladie rénale chronique</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 70'%3E%3Cpath fill='%230f766e' d='M40 6C22 6 8 18 8 34c0 18 13 30 28 30 9 0 15-5 15-12 0-6-7-8-7-15s10-8 10-18C54 11 48 6 40 6Z'/%3E%3C/svg%3E">
+<style>
+  :root { --teal:#0f766e; --bleu:#0284c7; --bord:#cfe3e6; --ok:#15803d; --ko:#be123c; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:system-ui,"Segoe UI",Roboto,sans-serif; color:#16333a;
+         background:linear-gradient(160deg,#f2f9fa,#e8f3f8); }
+  header { background:linear-gradient(120deg,#134e4a,var(--teal),var(--bleu)); color:#fff; padding:40px 16px 56px; text-align:center; }
+  header h1 { margin:0 0 8px; font-size:clamp(1.5rem,4vw,2.2rem); }
+  header p { margin:0; opacity:.92; }
+  main { max-width:1000px; margin:-28px auto 0; padding:0 14px 40px; }
+  fieldset { background:#fff; border:1px solid var(--bord); border-radius:18px; margin:0 0 18px; padding:8px 20px 20px; box-shadow:0 10px 30px rgba(15,118,110,.08); }
+  legend { font-weight:700; color:#fff; padding:6px 16px; border-radius:99px; background:linear-gradient(90deg,var(--teal),var(--bleu)); }
+  .grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px 18px; padding-top:8px; }
+  label { display:block; font-size:.85rem; font-weight:600; margin-bottom:5px; }
+  label small { font-weight:400; color:#5b7278; }
+  input, select { width:100%; padding:10px 12px; border:1.5px solid var(--bord); border-radius:10px; font-size:.95rem; background:#fbfefe; color:inherit; }
+  input:focus, select:focus { outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(15,118,110,.2); }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin:8px 0 20px; }
+  button { padding:12px 24px; border:0; border-radius:99px; font-size:1rem; font-weight:600; cursor:pointer; transition:transform .15s; }
+  button:hover { transform:translateY(-2px); }
+  .principal { background:linear-gradient(90deg,var(--teal),var(--bleu)); color:#fff; box-shadow:0 8px 20px rgba(2,132,199,.25); }
+  .secondaire { background:#e0f0f1; color:#134e4a; }
+  button:disabled { opacity:.6; cursor:wait; }
+  #resultat { display:none; background:#fff; border:2px solid var(--bord); border-radius:18px; padding:22px; }
+  #resultat.ckd { border-color:var(--ko); background:#fff1f4; }
+  #resultat.notckd { border-color:var(--ok); background:#f0fdf4; }
+  #resultat h2 { margin:0 0 8px; }
+  .ckd h2 { color:var(--ko); } .notckd h2 { color:var(--ok); }
+  .barre { height:16px; background:#e0f0f1; border-radius:99px; overflow:hidden; margin:12px 0 6px; }
+  .barre > div { height:100%; width:0; background:linear-gradient(90deg,var(--teal),var(--bleu)); transition:width .4s; }
+  .note { font-size:.85rem; color:#5b7278; }
+  ul.alertes { margin:8px 0 0; padding-left:20px; font-size:.9rem; color:#92600a; }
+  #erreur { display:none; background:#ffe4e9; color:var(--ko); border-radius:12px; padding:12px 14px; margin-bottom:14px; position:relative; }
+  .logo { width:84px; height:84px; margin:0 auto 14px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,.18); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 64 70" width="46" height="50" role="img" aria-label="Rein"><path fill="#0f766e" d="M40 6C22 6 8 18 8 34c0 18 13 30 28 30 9 0 15-5 15-12 0-6-7-8-7-15s10-8 10-18C54 11 48 6 40 6Z"/><path fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" d="M46 36c-9 1-12 7-12 14v17"/><path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M19 30c1-8 7-13 14-14"/></svg></div>
+  <h1>Prédiction de la maladie rénale chronique</h1>
+  <p>Saisissez les résultats d'analyse : les champs laissés vides sont traités comme des valeurs manquantes.</p>
+</header>
+<main>
+  <div id="erreur" role="alert"></div>
+  <form id="formulaire" autocomplete="off"></form>
+  <div class="actions">
+    <button class="principal" id="btn-predire" type="button">Prédire</button>
+    <button class="secondaire" id="btn-exemple-sain" type="button">Exemple : patient sain</button>
+    <button class="secondaire" id="btn-exemple-malade" type="button">Exemple : patient malade</button>
+    <button class="secondaire" id="btn-vider" type="button">Vider</button>
+  </div>
+  <section id="resultat" aria-live="polite"></section>
+  <p class="note">Outil pédagogique réalisé dans le cadre d'un mini-projet de Machine Learning. Il ne remplace pas un avis médical.</p>
+</main>
+
+<script>
+const GROUPES = {
+  "Informations générales": ["age", "bp"],
+  "Analyses d'urine": ["sg", "al", "su", "rbc", "pc", "pcc", "ba"],
+  "Analyses de sang": ["bgr", "bu", "sc", "sod", "pot", "hemo", "pcv", "wbcc", "rbcc"],
+  "Antécédents et symptômes": ["htn", "dm", "cad", "appet", "pe", "ane"]
+};
+const EXEMPLES = {
+  sain: {age:40,bp:80,sg:1.025,al:0,su:0,rbc:"normal",pc:"normal",pcc:"notpresent",ba:"notpresent",bgr:100,bu:30,sc:0.9,sod:140,pot:4.5,hemo:15,pcv:46,wbcc:7000,rbcc:5.5,htn:"no",dm:"no",cad:"no",appet:"good",pe:"no",ane:"no"},
+  malade: {age:48,bp:70,sg:1.005,al:4,su:0,rbc:"normal",pc:"abnormal",pcc:"present",ba:"notpresent",bgr:117,bu:56,sc:3.8,sod:111,pot:2.5,hemo:11.2,pcv:32,wbcc:6700,rbcc:3.9,htn:"yes",dm:"no",cad:"no",appet:"poor",pe:"yes",ane:"yes"}
+};
+const form = document.getElementById("formulaire");
+const zoneErreur = document.getElementById("erreur");
+const zoneResultat = document.getElementById("resultat");
+let variables = [];
+
+function afficherErreur(msg) { zoneErreur.textContent = msg; zoneErreur.style.display = msg ? "block" : "none"; }
+
+function creerChamp(v) {
+  const div = document.createElement("div");
+  const label = document.createElement("label");
+  label.htmlFor = v.name;
+  label.innerHTML = v.label + (v.unit ? ` <small>(${v.unit})</small>` : "");
+  let champ;
+  if (v.type === "cat") {
+    champ = document.createElement("select");
+    champ.innerHTML = '<option value="">— non renseigné —</option>' +
+      v.options.map(o => `<option value="${o.value}">${o.label}</option>`).join("");
+  } else {
+    champ = document.createElement("input");
+    champ.type = "number"; champ.step = "any";
+    champ.placeholder = `ex. ${Number(v.median.toPrecision(3))}`;
+  }
+  champ.id = champ.name = v.name;
+  div.append(label, champ);
+  return div;
+}
+
+function construireFormulaire() {
+  const connues = new Set(variables.map(v => v.name));
+  const dejaPlacees = new Set();
+  const groupes = Object.entries(GROUPES).map(([titre, noms]) => [titre, noms.filter(n => connues.has(n))]);
+  groupes.forEach(([, noms]) => noms.forEach(n => dejaPlacees.add(n)));
+  const autres = variables.map(v => v.name).filter(n => !dejaPlacees.has(n));
+  if (autres.length) groupes.push(["Autres variables", autres]);
+  for (const [titre, noms] of groupes) {
+    if (!noms.length) continue;
+    const fs = document.createElement("fieldset");
+    fs.innerHTML = `<legend>${titre}</legend>`;
+    const grille = document.createElement("div"); grille.className = "grille";
+    noms.forEach(n => grille.appendChild(creerChamp(variables.find(v => v.name === n))));
+    fs.appendChild(grille); form.appendChild(fs);
+  }
+}
+
+function lireFormulaire() {
+  const donnees = {};
+  variables.forEach(v => {
+    const val = document.getElementById(v.name).value.trim();
+    donnees[v.name] = val === "" ? null : (v.type === "num" ? Number(val) : val);
+  });
+  return donnees;
+}
+
+function remplir(valeurs) {
+  variables.forEach(v => { document.getElementById(v.name).value = (v.name in valeurs) ? valeurs[v.name] : ""; });
+  zoneResultat.style.display = "none"; afficherErreur("");
+}
+
+async function predire() {
+  afficherErreur(""); zoneResultat.style.display = "none";
+  const bouton = document.getElementById("btn-predire");
+  bouton.disabled = true; bouton.textContent = "Calcul…";
+  try {
+    const rep = await fetch("/predict", { method: "POST", headers: {"Content-Type": "application/json"},
+                                          body: JSON.stringify(lireFormulaire()) });
+    const data = await rep.json();
+    if (!rep.ok) { afficherErreur([data.erreur].concat(data.details || []).join(" — ")); return; }
+    afficher(data);
+  } catch (e) {
+    afficherErreur("Impossible de joindre l'API. Vérifiez que le serveur Flask est lancé (python app.py).");
+  } finally { bouton.disabled = false; bouton.textContent = "Prédire"; }
+}
+
+function afficher(d) {
+  const malade = d.prediction === "ckd";
+  const pct = (d.probabilite_ckd * 100).toFixed(1);
+  zoneResultat.className = malade ? "ckd" : "notckd";
+  let html = `<h2>${malade ? "Maladie rénale chronique probable" : "Pas de maladie rénale chronique détectée"}</h2>
+    <div>Probabilité de CKD : <strong>${pct} %</strong></div>
+    <div class="barre"><div style="width:${pct}%"></div></div>`;
+  if (d.valeurs_manquantes.length) html += `<p class="note">Valeurs non renseignées (remplacées automatiquement) : ${d.valeurs_manquantes.join(", ")}.</p>`;
+  if (d.avertissements.length) html += `<ul class="alertes">${d.avertissements.map(a => `<li>${a}</li>`).join("")}</ul>`;
+  html += `<p class="note">${d.note}</p>`;
+  zoneResultat.innerHTML = html; zoneResultat.style.display = "block";
+  zoneResultat.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+document.getElementById("btn-predire").onclick = predire;
+document.getElementById("btn-exemple-sain").onclick = () => remplir(EXEMPLES.sain);
+document.getElementById("btn-exemple-malade").onclick = () => remplir(EXEMPLES.malade);
+document.getElementById("btn-vider").onclick = () => remplir({});
+
+fetch("/features").then(r => r.json()).then(meta => { variables = meta.features; construireFormulaire(); })
+  .catch(() => afficherErreur("Impossible de charger la description des variables : l'API est-elle lancée ?"));
+</script>
+</body>
+</html>
