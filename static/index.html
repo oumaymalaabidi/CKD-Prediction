@@ -1,169 +1,223 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prédiction de la maladie rénale chronique</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 70'%3E%3Cpath fill='%230f766e' d='M40 6C22 6 8 18 8 34c0 18 13 30 28 30 9 0 15-5 15-12 0-6-7-8-7-15s10-8 10-18C54 11 48 6 40 6Z'/%3E%3C/svg%3E">
-<style>
-  :root { --teal:#0f766e; --bleu:#0284c7; --bord:#cfe3e6; --ok:#15803d; --ko:#be123c; }
-  * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; font-family:system-ui,"Segoe UI",Roboto,sans-serif; color:#16333a;
-         background:linear-gradient(160deg,#f2f9fa,#e8f3f8); }
-  header { background:linear-gradient(120deg,#134e4a,var(--teal),var(--bleu)); color:#fff; padding:40px 16px 56px; text-align:center; }
-  header h1 { margin:0 0 8px; font-size:clamp(1.5rem,4vw,2.2rem); }
-  header p { margin:0; opacity:.92; }
-  main { max-width:1000px; margin:-28px auto 0; padding:0 14px 40px; }
-  fieldset { background:#fff; border:1px solid var(--bord); border-radius:18px; margin:0 0 18px; padding:8px 20px 20px; box-shadow:0 10px 30px rgba(15,118,110,.08); }
-  legend { font-weight:700; color:#fff; padding:6px 16px; border-radius:99px; background:linear-gradient(90deg,var(--teal),var(--bleu)); }
-  .grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px 18px; padding-top:8px; }
-  label { display:block; font-size:.85rem; font-weight:600; margin-bottom:5px; }
-  label small { font-weight:400; color:#5b7278; }
-  input, select { width:100%; padding:10px 12px; border:1.5px solid var(--bord); border-radius:10px; font-size:.95rem; background:#fbfefe; color:inherit; }
-  input:focus, select:focus { outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(15,118,110,.2); }
-  .actions { display:flex; gap:10px; flex-wrap:wrap; margin:8px 0 20px; }
-  button { padding:12px 24px; border:0; border-radius:99px; font-size:1rem; font-weight:600; cursor:pointer; transition:transform .15s; }
-  button:hover { transform:translateY(-2px); }
-  .principal { background:linear-gradient(90deg,var(--teal),var(--bleu)); color:#fff; box-shadow:0 8px 20px rgba(2,132,199,.25); }
-  .secondaire { background:#e0f0f1; color:#134e4a; }
-  button:disabled { opacity:.6; cursor:wait; }
-  #resultat { display:none; background:#fff; border:2px solid var(--bord); border-radius:18px; padding:22px; }
-  #resultat.ckd { border-color:var(--ko); background:#fff1f4; }
-  #resultat.notckd { border-color:var(--ok); background:#f0fdf4; }
-  #resultat h2 { margin:0 0 8px; }
-  .ckd h2 { color:var(--ko); } .notckd h2 { color:var(--ok); }
-  .barre { height:16px; background:#e0f0f1; border-radius:99px; overflow:hidden; margin:12px 0 6px; }
-  .barre > div { height:100%; width:0; background:linear-gradient(90deg,var(--teal),var(--bleu)); transition:width .4s; }
-  .note { font-size:.85rem; color:#5b7278; }
-  ul.alertes { margin:8px 0 0; padding-left:20px; font-size:.9rem; color:#92600a; }
-  #erreur { display:none; background:#ffe4e9; color:var(--ko); border-radius:12px; padding:12px 14px; margin-bottom:14px; position:relative; }
-  .logo { width:84px; height:84px; margin:0 auto 14px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,.18); }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Renalys — Évaluation du risque de maladie rénale chronique à partir de paramètres cliniques.">
+  <title>Renalys — Évaluation du risque de maladie rénale chronique</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 70'%3E%3Crect width='64' height='70' rx='16' fill='%230f766e'/%3E%3Cpath fill='%23ffffff' d='M40 10C24 10 12 21 12 35c0 16 12 27 25 27 8 0 13-4 13-11 0-5-6-7-6-13s9-7 9-16c0-8-5-12-13-12Z'/%3E%3Cpath fill='none' stroke='%237dd3fc' stroke-width='4' stroke-linecap='round' d='M45 38c-8 1-11 6-11 12v15'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-<header>
-  <div class="logo"><svg viewBox="0 0 64 70" width="46" height="50" role="img" aria-label="Rein"><path fill="#0f766e" d="M40 6C22 6 8 18 8 34c0 18 13 30 28 30 9 0 15-5 15-12 0-6-7-8-7-15s10-8 10-18C54 11 48 6 40 6Z"/><path fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" d="M46 36c-9 1-12 7-12 14v17"/><path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M19 30c1-8 7-13 14-14"/></svg></div>
-  <h1>Prédiction de la maladie rénale chronique</h1>
-  <p>Saisissez les résultats d'analyse : les champs laissés vides sont traités comme des valeurs manquantes.</p>
-</header>
-<main>
-  <div id="erreur" role="alert"></div>
-  <form id="formulaire" autocomplete="off"></form>
-  <div class="actions">
-    <button class="principal" id="btn-predire" type="button">Prédire</button>
-    <button class="secondaire" id="btn-exemple-sain" type="button">Exemple : patient sain</button>
-    <button class="secondaire" id="btn-exemple-malade" type="button">Exemple : patient malade</button>
-    <button class="secondaire" id="btn-vider" type="button">Vider</button>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 70" width="30" height="34">
+            <path fill="currentColor" d="M40 6C22 6 8 18 8 34c0 18 13 30 28 30 9 0 15-5 15-12 0-6-7-8-7-15s10-8 10-18C54 11 48 6 40 6Z"/>
+            <path fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" d="M46 36c-9 1-12 7-12 14v17"/>
+            <path fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" d="M19 30c1-8 7-13 14-14"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Renalys</span>
+          <span class="brand-sub">Clinical Decision Support</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Sections">
+        <p class="nav-caption">Espace de travail</p>
+        <a class="nav-link is-active" href="#evaluation" data-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 12h6M9 16h4"/></svg>
+          <span>Évaluation</span>
+        </a>
+        <a class="nav-link" href="#resultat" data-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>
+          <span>Résultat de l'analyse</span>
+        </a>
+        <a class="nav-link" href="#referentiel" data-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2zM9 7h7M9 11h7"/></svg>
+          <span>Référentiel des variables</span>
+        </a>
+        <p class="nav-caption">Informations</p>
+        <a class="nav-link" href="#a-propos" data-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>À propos &amp; limites</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-card" id="status-card">
+          <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+          <div>
+            <span class="status-label">État du service</span>
+            <span class="status-value" id="status-text">Vérification…</span>
+          </div>
+        </div>
+        <p class="sidebar-note">Outil pédagogique · Ne remplace pas un avis médical.</p>
+      </div>
+    </aside>
+
+    <div class="backdrop" id="backdrop" hidden></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="breadcrumb" aria-label="Fil d'Ariane">
+          <span>Renalys</span>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <strong>Évaluation CKD</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="badge badge-edu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5ZM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+            Usage pédagogique
+          </span>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="page-head">
+          <div class="page-head-copy">
+            <span class="eyebrow">Néphrologie · Évaluation du risque</span>
+            <h1>Maladie rénale chronique — analyse prédictive</h1>
+            <p>Saisissez les résultats d'analyse disponibles. Les champs laissés vides sont traités comme des valeurs manquantes et imputés automatiquement par le pipeline du modèle.</p>
+          </div>
+          <div class="head-meta" id="head-meta"></div>
+        </section>
+
+        <section class="kpi-row" aria-label="Informations sur le modèle">
+          <div class="kpi">
+            <span class="kpi-label">Variables attendues</span>
+            <span class="kpi-value" id="kpi-variables">—</span>
+            <span class="kpi-foot">Défies par /features</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Saisie minimale</span>
+            <span class="kpi-value">5 <small>paramètres</small></span>
+            <span class="kpi-foot">Requis pour prédire</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Valeurs manquantes</span>
+            <span class="kpi-value kpi-value-sm">Imputation auto</span>
+            <span class="kpi-foot">Médiane / modalité fréquente</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Modèle</span>
+            <span class="kpi-value kpi-value-sm">Régression logistique</span>
+            <span class="kpi-foot">Score de probabilité calibré</span>
+          </div>
+        </section>
+
+        <div class="alert alert-error" id="erreur" role="alert" hidden>
+          <div class="alert-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          </div>
+          <div class="alert-body">
+            <strong id="erreur-titre"></strong>
+            <ul id="erreur-details" class="alert-list"></ul>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <section class="card form-card" id="evaluation" aria-labelledby="titre-evaluation">
+            <div class="card-header">
+              <div>
+                <span class="section-tag">01 · Saisie clinique</span>
+                <h2 id="titre-evaluation">Données du patient</h2>
+                <p class="muted">Les groupes et les champs sont générés dynamiquement depuis le référentiel de l'API.</p>
+              </div>
+              <div class="completeness" id="completeness" aria-live="polite">
+                <div class="completeness-top">
+                  <span class="completeness-label">Complétude</span>
+                  <strong id="completeness-count">0 / 0</strong>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="completeness-bar"></div></div>
+                <span class="completeness-foot" id="completeness-foot">Minimum requis : 5 paramètres</span>
+              </div>
+            </div>
+
+            <form id="formulaire" autocomplete="off" novalidate></form>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="btn-predire">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+                <span class="btn-label">Lancer la prédiction</span>
+              </button>
+              <div class="btn-group" role="group" aria-label="Exemples et réinitialisation">
+                <button type="button" class="btn btn-secondary" id="btn-exemple-sain">Exemple : patient sain</button>
+                <button type="button" class="btn btn-secondary" id="btn-exemple-malade">Exemple : patient malade</button>
+                <button type="button" class="btn btn-quiet" id="btn-vider">Vider</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="card result-card" id="resultat" aria-labelledby="titre-resultat">
+            <div class="card-header result-header">
+              <div>
+                <span class="section-tag">02 · Analyse</span>
+                <h2 id="titre-resultat">Résultat</h2>
+              </div>
+              <span class="badge badge-neutral" id="resultat-etat">En attente</span>
+            </div>
+            <div id="resultat-contenu" class="result-contenu" aria-live="polite"></div>
+          </aside>
+        </div>
+
+        <section class="card ref-card" id="referentiel" aria-labelledby="titre-referentiel">
+          <div class="card-header">
+            <div>
+              <span class="section-tag">03 · Documentation</span>
+              <h2 id="titre-referentiel">Référentiel des variables</h2>
+              <p class="muted">Résumé des paramètres attendus par le modèle, tel que publié par <code>/features</code>.</p>
+            </div>
+            <button type="button" class="btn btn-quiet btn-sm" id="btn-referentiel" aria-expanded="false" aria-controls="referentiel-contenu">Afficher le référentiel</button>
+          </div>
+          <div class="ref-contenu" id="referentiel-contenu" hidden>
+            <div class="ref-toolbar">
+              <label class="search-field" for="ref-recherche">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="ref-recherche" placeholder="Rechercher une variable, un libellé…">
+              </label>
+              <span class="muted" id="ref-compteur"></span>
+            </div>
+            <div class="table-scroll">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Code</th><th scope="col">Paramètre</th><th scope="col">Type</th><th scope="col">Unité / Modalités</th><th scope="col">Plage observée</th></tr>
+                </thead>
+                <tbody id="ref-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="card about-card" id="a-propos" aria-labelledby="titre-a-propos">
+          <span class="section-tag">04 · Méthodologie</span>
+          <h2 id="titre-a-propos">À propos de Renalys</h2>
+          <div class="about-grid">
+            <div>
+              <h3>Principe</h3>
+              <p>Le modèle est une régression logistique entraînée sur le jeu de données <em>Chronic Kidney Disease</em> (UCI, 400 observations). Le prétraitement (imputation, normalisation et encodage) est intégré au pipeline : une prédiction reste possible même si certaines valeurs ne sont pas renseignées, à condition de fournir au moins cinq paramètres.</p>
+            </div>
+            <div>
+              <h3>Limites &amp; responsabilité</h3>
+              <p>Jeu de données de faible taille, sans validation sur population externe. Le seuil de décision est fixé à 50 % de probabilité. <strong>Cet outil est pédagogique : il ne remplace ni un diagnostic ni un avis médical.</strong> Les valeurs hors de la plage d'entraînement sont signalées mais n'empêchent pas le calcul.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Renalys · Mini-projet Machine Learning — Prédiction de la maladie rénale chronique</span>
+        <span id="footer-meta">Outil pédagogique · Ne remplace pas un avis médical</span>
+      </footer>
+    </div>
   </div>
-  <section id="resultat" aria-live="polite"></section>
-  <p class="note">Outil pédagogique réalisé dans le cadre d'un mini-projet de Machine Learning. Il ne remplace pas un avis médical.</p>
-</main>
 
-<script>
-const GROUPES = {
-  "Informations générales": ["age", "bp"],
-  "Analyses d'urine": ["sg", "al", "su", "rbc", "pc", "pcc", "ba"],
-  "Analyses de sang": ["bgr", "bu", "sc", "sod", "pot", "hemo", "pcv", "wbcc", "rbcc"],
-  "Antécédents et symptômes": ["htn", "dm", "cad", "appet", "pe", "ane"]
-};
-const EXEMPLES = {
-  sain: {age:40,bp:80,sg:1.025,al:0,su:0,rbc:"normal",pc:"normal",pcc:"notpresent",ba:"notpresent",bgr:100,bu:30,sc:0.9,sod:140,pot:4.5,hemo:15,pcv:46,wbcc:7000,rbcc:5.5,htn:"no",dm:"no",cad:"no",appet:"good",pe:"no",ane:"no"},
-  malade: {age:48,bp:70,sg:1.005,al:4,su:0,rbc:"normal",pc:"abnormal",pcc:"present",ba:"notpresent",bgr:117,bu:56,sc:3.8,sod:111,pot:2.5,hemo:11.2,pcv:32,wbcc:6700,rbcc:3.9,htn:"yes",dm:"no",cad:"no",appet:"poor",pe:"yes",ane:"yes"}
-};
-const form = document.getElementById("formulaire");
-const zoneErreur = document.getElementById("erreur");
-const zoneResultat = document.getElementById("resultat");
-let variables = [];
-
-function afficherErreur(msg) { zoneErreur.textContent = msg; zoneErreur.style.display = msg ? "block" : "none"; }
-
-function creerChamp(v) {
-  const div = document.createElement("div");
-  const label = document.createElement("label");
-  label.htmlFor = v.name;
-  label.innerHTML = v.label + (v.unit ? ` <small>(${v.unit})</small>` : "");
-  let champ;
-  if (v.type === "cat") {
-    champ = document.createElement("select");
-    champ.innerHTML = '<option value="">— non renseigné —</option>' +
-      v.options.map(o => `<option value="${o.value}">${o.label}</option>`).join("");
-  } else {
-    champ = document.createElement("input");
-    champ.type = "number"; champ.step = "any";
-    champ.placeholder = `ex. ${Number(v.median.toPrecision(3))}`;
-  }
-  champ.id = champ.name = v.name;
-  div.append(label, champ);
-  return div;
-}
-
-function construireFormulaire() {
-  const connues = new Set(variables.map(v => v.name));
-  const dejaPlacees = new Set();
-  const groupes = Object.entries(GROUPES).map(([titre, noms]) => [titre, noms.filter(n => connues.has(n))]);
-  groupes.forEach(([, noms]) => noms.forEach(n => dejaPlacees.add(n)));
-  const autres = variables.map(v => v.name).filter(n => !dejaPlacees.has(n));
-  if (autres.length) groupes.push(["Autres variables", autres]);
-  for (const [titre, noms] of groupes) {
-    if (!noms.length) continue;
-    const fs = document.createElement("fieldset");
-    fs.innerHTML = `<legend>${titre}</legend>`;
-    const grille = document.createElement("div"); grille.className = "grille";
-    noms.forEach(n => grille.appendChild(creerChamp(variables.find(v => v.name === n))));
-    fs.appendChild(grille); form.appendChild(fs);
-  }
-}
-
-function lireFormulaire() {
-  const donnees = {};
-  variables.forEach(v => {
-    const val = document.getElementById(v.name).value.trim();
-    donnees[v.name] = val === "" ? null : (v.type === "num" ? Number(val) : val);
-  });
-  return donnees;
-}
-
-function remplir(valeurs) {
-  variables.forEach(v => { document.getElementById(v.name).value = (v.name in valeurs) ? valeurs[v.name] : ""; });
-  zoneResultat.style.display = "none"; afficherErreur("");
-}
-
-async function predire() {
-  afficherErreur(""); zoneResultat.style.display = "none";
-  const bouton = document.getElementById("btn-predire");
-  bouton.disabled = true; bouton.textContent = "Calcul…";
-  try {
-    const rep = await fetch("/predict", { method: "POST", headers: {"Content-Type": "application/json"},
-                                          body: JSON.stringify(lireFormulaire()) });
-    const data = await rep.json();
-    if (!rep.ok) { afficherErreur([data.erreur].concat(data.details || []).join(" — ")); return; }
-    afficher(data);
-  } catch (e) {
-    afficherErreur("Impossible de joindre l'API. Vérifiez que le serveur Flask est lancé (python app.py).");
-  } finally { bouton.disabled = false; bouton.textContent = "Prédire"; }
-}
-
-function afficher(d) {
-  const malade = d.prediction === "ckd";
-  const pct = (d.probabilite_ckd * 100).toFixed(1);
-  zoneResultat.className = malade ? "ckd" : "notckd";
-  let html = `<h2>${malade ? "Maladie rénale chronique probable" : "Pas de maladie rénale chronique détectée"}</h2>
-    <div>Probabilité de CKD : <strong>${pct} %</strong></div>
-    <div class="barre"><div style="width:${pct}%"></div></div>`;
-  if (d.valeurs_manquantes.length) html += `<p class="note">Valeurs non renseignées (remplacées automatiquement) : ${d.valeurs_manquantes.join(", ")}.</p>`;
-  if (d.avertissements.length) html += `<ul class="alertes">${d.avertissements.map(a => `<li>${a}</li>`).join("")}</ul>`;
-  html += `<p class="note">${d.note}</p>`;
-  zoneResultat.innerHTML = html; zoneResultat.style.display = "block";
-  zoneResultat.scrollIntoView({behavior: "smooth", block: "nearest"});
-}
-
-document.getElementById("btn-predire").onclick = predire;
-document.getElementById("btn-exemple-sain").onclick = () => remplir(EXEMPLES.sain);
-document.getElementById("btn-exemple-malade").onclick = () => remplir(EXEMPLES.malade);
-document.getElementById("btn-vider").onclick = () => remplir({});
-
-fetch("/features").then(r => r.json()).then(meta => { variables = meta.features; construireFormulaire(); })
-  .catch(() => afficherErreur("Impossible de charger la description des variables : l'API est-elle lancée ?"));
-</script>
+  <script src="/static/app.js" defer></script>
 </body>
 </html>
+
